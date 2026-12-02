@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SnowPass HK 港雪通｜v1.1 雪白冰晶版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            glacier: {
+              50: '#F8FAFC',
+              100: '#F0F9FF',
+              200: '#E0F2FE',
+              300: '#BAE6FD',
+              400: '#7DD3FC',
+              500: '#0EA5E9',
+              600: '#0284C7',
+              700: '#0369A1',
+              800: '#075985',
+              900: '#0C4A6E',
+            },
+            slateink: {
+              900: '#0F172A',
+              700: '#334155',
+              500: '#64748B',
+            }
+          },
+          boxShadow: {
+            'ice': '0 6px 24px -4px rgba(14, 165, 233, 0.10), 0 2px 8px -2px rgba(15, 23, 42, 0.04)',
+            'float': '0 12px 30px -6px rgba(2, 132, 199, 0.18)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tap-scale {
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s, border-color 0.2s;
+    }
+    .tap-scale:active {
+      transform: scale(0.97);
+    }
+
+    /* 飄落雪花動畫 */
+    @keyframes snowFall {
+      0% {
+        transform: translateY(-12px) translateX(0px) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.75;
+      }
+      100% {
+        transform: translateY(230px) translateX(14px) rotate(180deg);
+        opacity: 0;
+      }
+    }
+    .snowflake-particle {
+      position: absolute;
+      top: -16px;
+      pointer-events: none;
+      user-select: none;
+      animation: snowFall linear infinite;
+    }
+
+    /* 冰晶印花點亮動畫 */
+    @keyframes crystalPop {
+      0% { transform: scale(0.82); opacity: 0.3; }
+      65% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .crystal-active {
+      animation: crystalPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes modalSlideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet {
+      animation: modalSlideUp 0.28s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeBounce {
+      0% { transform: translate(-50%, -12px); opacity: 0; }
+      100% { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .animate-toast {
+      animation: fadeBounce 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-sky-100/70 min-h-screen flex justify-center items-start sm:py-6 font-sans text-slateink-900 antialiased selection:bg-glacier-200">
+
+  <!-- 手機外框容器 (桌面版置中顯示 430px iPhone 比例，手機版全螢幕) -->
+  <div id="app-shell" class="w-full max-w-[430px] bg-glacier-50 min-h-screen sm:min-h-[844px] sm:h-[844px] sm:rounded-[40px] sm:shadow-2xl sm:border-[6px] sm:border-white relative flex flex-col overflow-hidden">
+
+    <!-- 頂部狀態列裝飾 (僅桌面版顯示) -->
+    <div class="hidden sm:flex justify-between items-center px-6 pt-3 pb-1 bg-white/90 text-[11px] font-bold text-slateink-700 select-none">
+      <span>13:59</span>
+      <div class="w-20 h-4 bg-slate-200/90 rounded-full"></div>
+      <div class="flex items-center gap-1.5">
+        <span>5G</span>
+        <div class="w-5 h-2.5 border border-slateink-700 rounded-[3px] p-[1px] flex items-center">
+          <div class="w-full h-full bg-slateink-700 rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 頂部冰川白 Header (帶微雪花裝飾) -->
+    <header class="bg-gradient-to-r from-white via-glacier-100/90 to-white backdrop-blur-md px-5 pt-3 pb-3 border-b border-glacier-200/80 sticky top-0 z-20 flex items-center justify-between relative overflow-hidden">
+      <div class="flex items-center gap-2.5 relative z-10">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-glacier-500 to-glacier-700 flex items-center justify-center text-white shadow-sm">
+          <!-- 雪花 SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07M12 6l-2-2m2 2l2-2M12 18l-2 2m2-2l2 2M6 12l-2-2m2 2l-2 2M18 12l2-2m-2 2l2 2" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-[17px] tracking-tight text-slateink-900 leading-none">SnowPass HK</h1>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-glacier-200 text-glacier-800">港雪通</span>
+          </div>
+          <p class="text-[11px] text-slateink-500 mt-0.5">夏練自由配・冬滑日本享實戰禮遇</p>
+        </div>
+      </div>
+
+      <!-- 右上角動態印花狀態徽章 -->
+      <button onclick="switchTab('rewards')" id="header-perk-badge" class="tap-scale relative z-10 flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white text-glacier-700 border border-glacier-200 shadow-xs transition-all">
+        <span id="header-badge-icon">❄️</span>
+        <span id="header-badge-text">已儲 2/4 印花</span>
+      </button>
+    </header>
+
+    <!-- 主內容捲動區 -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+
+      <!-- ==================== TAB 1: 首頁 (Home) ==================== -->
+      <section id="tab-home" class="px-4 pt-4 space-y-5">
+
+        <!-- 1. 冰川白飄雪「夏練冬滑・4格自由印花池 (Any 4 Mix & Match)」進度卡 -->
+        <div id="hero-tracker-card" class="rounded-3xl p-4 bg-gradient-to-br from-white via-glacier-100 to-glacier-200/90 border border-glacier-300/80 shadow-ice relative overflow-hidden transition-all duration-300">
+          <!-- 飄落雪花微粒容器 -->
+          <div id="snow-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+          <!-- 頂部標籤列 -->
+          <div class="flex items-center justify-between mb-2 relative z-10">
+            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/90 text-glacier-700 border border-glacier-200 shadow-2xs">
+              ❄️ 夏練冬滑・4格自由印花池
+            </span>
+            <span class="text-[11px] font-semibold text-glacier-800 bg-white/60 px-2 py-0.5 rounded-full">
+              Any 4 Mix & Match
+            </span>
+          </div>
+
+          <!-- 動態標題 -->
+          <h2 id="tracker-headline" class="text-[16px] font-extrabold text-slateink-900 leading-snug relative z-10">
+            自由配搭任意 <span id="remaining-count" class="text-glacier-600 font-black text-[18px]">2</span> 堂夏秋訓練，即解鎖<br/>
+            <span class="text-glacier-700 underline decoration-glacier-300 decoration-2 underline-offset-2">【日本雪場實戰 VIP 禮遇三選一】</span>
+          </h2>
+          <p class="text-[11px] text-slateink-600 mt-1 relative z-10">
+            唔綁死地點！可自由組合（例：3堂香港體能＋1堂深圳華發，或全4堂體能）
+          </p>
+
+          <!-- 4個雪花印花格子 (可點擊查看詳情或移除) -->
+          <div id="stamps-grid" class="grid grid-cols-4 gap-2 mt-3.5 relative z-10">
+            <!-- 由 JS 動態渲染 4 個雪花印花格 -->
+          </div>
+
+          <!-- 進度條 -->
+          <div class="mt-3.5 relative z-10">
+            <div class="flex justify-between text-[10px] font-bold text-glacier-800 mb-1">
+              <span id="progress-label-left">目前進度：2 / 4 枚冰晶印花</span>
+              <span id="progress-label-right">50%</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/80 rounded-full overflow-hidden border border-glacier-200/80 p-0.5">
+              <div id="tracker-progress-bar" class="h-full bg-gradient-to-r from-glacier-400 to-glacier-600 rounded-full transition-all duration-300" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- 快速 Demo 互動控制列 (方便現場示範任意配搭) -->
+          <div class="mt-3 pt-2.5 border-t border-glacier-300/60 relative z-10">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-bold text-glacier-900">⚡ Demo 快速模擬儲印花（自由配搭）：</span>
+              <button onclick="resetStamps()" class="tap-scale text-[10px] font-bold text-slateink-500 hover:text-glacier-700 underline">
+                重設 (Reset)
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="addFlexibleStamp('香港體能 PT', '🏋️')" class="tap-scale py-1.5 px-1.5 rounded-xl bg-white/95 hover:bg-white border border-glacier-200 text-[10px] font-extrabold text-glacier-800 shadow-2xs truncate">
+                +1 香港體能
+              </button>
+              <button onclick="addFlexibleStamp('深圳華發室內課', '🏂')" class="tap-scale py-1.5 px-1.5 rounded-xl bg-white/95 hover:bg-white border border-glacier-200 text-[10px] font-extrabold text-glacier-800 shadow-2xs truncate">
+                +1 深圳華發
+              </button>
+              <button onclick="addFlexibleStamp('廣州融創室內課', '🎿')" class="tap-scale py-1.5 px-1.5 rounded-xl bg-white/95 hover:bg-white border border-glacier-200 text-[10px] font-extrabold text-glacier-800 shadow-2xs truncate">
+                +1 廣州融創
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 「你想點玩？」目標導向入口卡片 -->
+        <div>
+          <div class="flex items-end justify-between mb-2.5 px-1">
+            <div>
+              <h2 class="text-[18px] font-extrabold text-slateink-900 tracking-tight">你想點玩？直接揀路線</h2>
+              <p class="text-[12px] text-slateink-500">免睇複雜雪況數據，按目標一步到位</p>
+            </div>
+            <span class="text-[11px] font-bold text-glacier-600">港幣明碼實價</span>
+          </div>
+
+          <div class="space-y-3">
+            <!-- 目標卡片 1：零基礎備戰 -> 點擊必須直接跳去「體能PT」Tab！ -->
+            <button onclick="jumpToGoal('beginner')" class="tap-scale w-full text-left bg-white rounded-3xl p-4 shadow-ice border border-glacier-200/70 hover:border-glacier-400 transition-all flex items-center justify-between group">
+              <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-glacier-100 text-glacier-600 flex items-center justify-center text-2xl shrink-0 border border-glacier-200">
+                  🐣
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-glacier-100 text-glacier-700">新手第一步</span>
+                    <span class="text-[11px] text-slateink-500 font-medium">先練肌力防傷</span>
+                  </div>
+                  <h3 class="font-extrabold text-[15px] text-slateink-900 mt-1">【零基礎備戰】香港體能 PT 特訓</h3>
+                  <p class="text-[12px] text-slateink-500 mt-0.5 leading-relaxed">
+                    未上雪場先強化核心、膝蓋穩定性同平衡力，儲滿印花再銜接室內場與日本雪場！
+                  </p>
+                </div>
+              </div>
+              <div class="w-8 h-8 rounded-full bg-glacier-50 group-hover:bg-glacier-600 group-hover:text-white flex items-center justify-center text-glacier-600 shrink-0 ml-2 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </button>
+
+            <!-- 目標卡片 2：技術進階特訓 -> 跳去「預約教練」篩選大灣區室內場 -->
+            <button onclick="jumpToGoal('intermediate')" class="tap-scale w-full text-left bg-white rounded-3xl p-4 shadow-ice border border-glacier-200/70 hover:border-glacier-400 transition-all flex items-center justify-between group">
+              <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-2xl shrink-0 border border-sky-200">
+                  🔥
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">深圳華發 / 廣州融創</span>
+                    <span class="text-[11px] text-slateink-500 font-medium">1對1 / 小班</span>
+                  </div>
+                  <h3 class="font-extrabold text-[15px] text-slateink-900 mt-1">【技術進階特訓】Carving / Park</h3>
+                  <p class="text-[12px] text-slateink-500 mt-0.5 leading-relaxed">
+                    週末北上室內雪場高密度練習，廣東話持牌教練一對一微調換刃與走刃細節。
+                  </p>
+                </div>
+              </div>
+              <div class="w-8 h-8 rounded-full bg-glacier-50 group-hover:bg-glacier-600 group-hover:text-white flex items-center justify-center text-glacier-600 shrink-0 ml-2 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </button>
+
+            <!-- 目標卡片 3：日本雪場實戰 -> 跳去「預約教練」篩選日本 -->
+            <button onclick="jumpToGoal('japan')" class="tap-scale w-full text-left bg-white rounded-3xl p-4 shadow-ice border border-glacier-200/70 hover:border-glacier-400 transition-all flex items-center justify-between group">
+              <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-glacier-100 to-glacier-200 text-glacier-800 flex items-center justify-center text-2xl shrink-0 border border-glacier-300">
+                  🗻
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">支援印花禮遇</span>
+                    <span class="text-[11px] text-slateink-500 font-medium">二世古 / 白馬</span>
+                  </div>
+                  <h3 class="font-extrabold text-[15px] text-slateink-900 mt-1">【日本雪場實戰】廣東話持牌教練</h3>
+                  <p class="text-[12px] text-slateink-500 mt-0.5 leading-relaxed">
+                    北海道二世古・長野白馬駐場團隊無縫銜接，憑印花解鎖免費租具調校或優先檔期！
+                  </p>
+                </div>
+              </div>
+              <div class="w-8 h-8 rounded-full bg-glacier-50 group-hover:bg-glacier-600 group-hover:text-white flex items-center justify-center text-glacier-600 shrink-0 ml-2 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. 雪友實用工具箱 -->
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h2 class="text-[15px] font-extrabold text-slateink-900">❄️ 出發前雪友工具箱</h2>
+            <span class="text-[11px] text-slateink-500">輕量實用備忘</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="openToolModal('checklist')" class="tap-scale bg-white rounded-3xl p-3.5 shadow-ice border border-glacier-200/70 text-left">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-9 h-9 rounded-2xl bg-glacier-100 text-glacier-700 flex items-center justify-center text-lg">🎒</span>
+                <span id="checklist-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-glacier-100 text-glacier-700">6/10 已執</span>
+              </div>
+              <h4 class="font-bold text-[13px] text-slateink-900">滑雪執行李清單</h4>
+              <p class="text-[11px] text-slateink-500 mt-0.5">雪鏡、護具、內層保暖一鍵剔選</p>
+            </button>
+
+            <button onclick="openToolModal('budget')" class="tap-scale bg-white rounded-3xl p-3.5 shadow-ice border border-glacier-200/70 text-left">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-9 h-9 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center text-lg">💴</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700">JPY ↔ HKD</span>
+              </div>
+              <h4 class="font-bold text-[13px] text-slateink-900">二世古使費速算</h4>
+              <p class="text-[11px] text-slateink-500 mt-0.5">教練＋雪票＋大巴港幣即時參考</p>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 2: 體能PT (Fitness PT) ==================== -->
+      <section id="tab-fitness" class="hidden px-4 pt-4 space-y-4">
+        <!-- 頂部雪白冰晶橫幅 -->
+        <div class="bg-gradient-to-br from-white via-glacier-100 to-glacier-200/80 rounded-3xl p-4 border border-glacier-300/80 shadow-ice">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full bg-glacier-600 text-white text-[10px] font-extrabold">❄️ 計入夏練冬滑印花</span>
+            <span class="text-[11px] font-bold text-glacier-800">新手零基礎首選</span>
+          </div>
+          <h2 class="text-[17px] font-extrabold text-slateink-900">香港滑雪專項體能訓練 (Ski-Fit PT)</h2>
+          <p class="text-[12px] text-slateink-700 mt-1 leading-relaxed">
+            出發前 6–8 星期針對性強化膝關節穩定性、核心平衡同股四頭肌耐力，去到日本連續滑 4 日都唔會腳軟抽筋！
+          </p>
+        </div>
+
+        <!-- 訓練重點標籤 -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar">
+          <span class="shrink-0 px-3 py-1 rounded-full bg-white border border-glacier-200 text-[11px] font-bold text-glacier-800">🦵 膝蓋穩定防傷</span>
+          <span class="shrink-0 px-3 py-1 rounded-full bg-white border border-glacier-200 text-[11px] font-bold text-glacier-800">⚖️ 單腳核心平衡</span>
+          <span class="shrink-0 px-3 py-1 rounded-full bg-white border border-glacier-200 text-[11px] font-bold text-glacier-800">🔥 換刃下肢耐力</span>
+        </div>
+
+        <!-- 體能教練卡片列表 -->
+        <div id="fitness-list" class="space-y-3.5">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+
+        <!-- 次要引導卡片：練好體能想試真雪？順便睇埋室內雪場入門課 -->
+        <div class="mt-4 bg-white rounded-3xl p-4 border border-dashed border-glacier-400 shadow-xs flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-extrabold text-glacier-600 uppercase tracking-wider">Next Step 進階銜接</span>
+            <h4 class="text-[13px] font-extrabold text-slateink-900 mt-0.5">練好體能想試真雪？</h4>
+            <p class="text-[11px] text-slateink-500 mt-0.5">順便睇埋深圳華發／廣州融創室內入門課</p>
+          </div>
+          <button onclick="goIndoorFromFitness()" class="tap-scale shrink-0 px-3.5 py-2 rounded-2xl bg-glacier-100 hover:bg-glacier-200 text-glacier-800 text-[11px] font-extrabold border border-glacier-300">
+            睇室內課 →
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: 預約教練 (Book Coach) ==================== -->
+      <section id="tab-coaches" class="hidden px-4 pt-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-[18px] font-extrabold text-slateink-900">預約認證滑雪教練</h2>
+            <p class="text-[12px] text-slateink-500">廣東話持牌認證・全港幣明碼實價</p>
+          </div>
+          <div id="coach-perk-pill" class="hidden px-2.5 py-1 rounded-full bg-glacier-600 text-white text-[11px] font-bold shadow-xs">
+            ❄️ 已解鎖日本禮遇
+          </div>
+        </div>
+
+        <!-- 地區篩選 Pills -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="location-filters">
+          <button onclick="setCoachLocation('all')" data-loc="all" class="loc-pill tap-scale shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-bold bg-glacier-600 text-white">
+            全部地點
+          </button>
+          <button onclick="setCoachLocation('shenzhen')" data-loc="shenzhen" class="loc-pill tap-scale shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-bold bg-white text-slateink-700 border border-glacier-200">
+            深圳華發
+          </button>
+          <button onclick="setCoachLocation('guangzhou')" data-loc="guangzhou" class="loc-pill tap-scale shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-bold bg-white text-slateink-700 border border-glacier-200">
+            廣州融創
+          </button>
+          <button onclick="setCoachLocation('japan')" data-loc="japan" class="loc-pill tap-scale shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-bold bg-white text-slateink-700 border border-glacier-200">
+            🇯🇵 日本二世古/白馬
+          </button>
+        </div>
+
+        <!-- 單板 / 雙板篩選 -->
+        <div class="flex items-center justify-between bg-white p-1.5 rounded-2xl border border-glacier-200/80 shadow-2xs">
+          <button onclick="setCoachDiscipline('all')" data-disc="all" class="disc-pill flex-1 py-1.5 rounded-xl text-[12px] font-bold bg-glacier-100 text-glacier-800 transition-all">
+            全部板種
+          </button>
+          <button onclick="setCoachDiscipline('snowboard')" data-disc="snowboard" class="disc-pill flex-1 py-1.5 rounded-xl text-[12px] font-bold text-slateink-500 transition-all">
+            🏂 單板 Snowboard
+          </button>
+          <button onclick="setCoachDiscipline('ski')" data-disc="ski" class="disc-pill flex-1 py-1.5 rounded-xl text-[12px] font-bold text-slateink-500 transition-all">
+            🎿 雙板 Ski
+          </button>
+        </div>
+
+        <!-- 教練卡片列表容器 -->
+        <div id="coach-list" class="space-y-3.5">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: 獎賞 (Rewards) ==================== -->
+      <section id="tab-rewards" class="hidden px-4 pt-4 space-y-5">
+        <!-- 冰晶印花通關狀態卡 -->
+        <div class="bg-white rounded-3xl p-5 shadow-ice border border-glacier-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="text-[11px] font-extrabold text-glacier-600 uppercase tracking-wider">Glacier Season Pass</span>
+              <h2 class="text-[18px] font-extrabold text-slateink-900">夏練冬滑・實戰禮遇三選一</h2>
+            </div>
+            <span id="reward-status-pill" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-glacier-100 text-glacier-800 border border-glacier-200">
+              已儲 2 / 4 枚
+            </span>
+          </div>
+
+          <p class="text-[12px] text-slateink-600 leading-relaxed mb-4">
+            完成 <strong class="text-slateink-900">任意 4 堂夏秋訓練</strong>（香港體能 PT 或 深圳華發／廣州融創室內課自由配搭），即可自選以下 <strong class="text-glacier-700">1 項日本雪場專屬實戰禮遇</strong>：
+          </p>
+
+          <!-- 3 款零額外現金成本、高體感價值實戰禮遇 (可點擊選擇) -->
+          <div id="perk-options-list" class="space-y-3 mb-4">
+            <!-- 由 JS 動態渲染三選一卡片 -->
+          </div>
+
+          <!-- 解鎖狀態提示 / Demo 一鍵儲滿按鈕 -->
+          <div id="voucher-box" class="rounded-2xl p-4 bg-glacier-100/80 border border-glacier-300/80 text-center">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+        </div>
+
+        <!-- 我的預約與印花紀錄 -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h3 class="text-[16px] font-extrabold text-slateink-900">📅 我的預約與印花明細</h3>
+            <span id="booking-count-label" class="text-[12px] font-bold text-glacier-700">2 個紀錄</span>
+          </div>
+
+          <div id="bookings-list" class="space-y-2.5">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 底部導航列 (按要求順序：首頁、體能PT、預約教練、獎賞) -->
+    <nav class="bg-white/95 backdrop-blur-md border-t border-glacier-200/80 px-2 py-2 pb-5 sm:pb-3 grid grid-cols-4 gap-1 sticky bottom-0 z-30">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-glacier-700 font-extrabold bg-glacier-100/80 transition-colors">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span class="text-[10px]">首頁</span>
+      </button>
+
+      <button onclick="switchTab('fitness')" data-tab="fitness" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slateink-500 font-medium transition-colors">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        <span class="text-[10px]">體能PT</span>
+      </button>
+
+      <button onclick="switchTab('coaches')" data-tab="coaches" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slateink-500 font-medium transition-colors">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[10px]">預約教練</span>
+      </button>
+
+      <button onclick="switchTab('rewards')" data-tab="rewards" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl text-slateink-500 font-medium transition-colors">
+        <span id="nav-reward-dot" class="hidden absolute top-1.5 right-6 w-2 h-2 rounded-full bg-glacier-500 ring-2 ring-white"></span>
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+        </svg>
+        <span class="text-[10px]">獎賞</span>
+      </button>
+    </nav>
+
+    <!-- ==================== 互動式預約確認 Bottom Sheet Modal ==================== -->
+    <div id="booking-modal" class="hidden absolute inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-end justify-center">
+      <div class="bg-white w-full rounded-t-[32px] p-5 pb-8 shadow-2xl animate-sheet max-h-[88%] overflow-y-auto border-t border-glacier-200">
+        <div class="w-10 h-1 bg-glacier-200 rounded-full mx-auto mb-4"></div>
+
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <span id="modal-tag" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-glacier-100 text-glacier-700">香港體能 PT</span>
+            <h3 id="modal-title" class="text-[18px] font-extrabold text-slateink-900 mt-1">預約課程</h3>
+            <p id="modal-subtitle" class="text-[12px] text-slateink-500">課程詳情</p>
+          </div>
+          <button onclick="closeBookingModal()" class="w-8 h-8 rounded-full bg-glacier-50 text-slateink-500 flex items-center justify-center font-bold">✕</button>
+        </div>
+
+        <!-- 選擇日期時段 -->
+        <div class="mb-4">
+          <label class="block text-[12px] font-bold text-slateink-900 mb-1.5">1. 揀選可預約檔期</label>
+          <div id="modal-slots" class="grid grid-cols-2 gap-2">
+            <!-- JS 動態填入 -->
+          </div>
+        </div>
+
+        <!-- 選擇人數模式 (僅滑雪教練顯示) -->
+        <div id="modal-group-section" class="mb-4">
+          <label class="block text-[12px] font-bold text-slateink-900 mb-1.5">2. 上課形式</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="selectGroupType('1v1')" id="grp-1v1" class="p-2.5 rounded-2xl border-2 border-glacier-600 bg-glacier-50 text-left">
+              <div class="text-[12px] font-extrabold text-slateink-900">1 對 1 私人課</div>
+              <div class="text-[10px] text-slateink-500">度身訂造進度最快</div>
+            </button>
+            <button onclick="selectGroupType('1v2')" id="grp-1v2" class="p-2.5 rounded-2xl border border-slate-200 bg-white text-left">
+              <div class="text-[12px] font-extrabold text-slateink-900">1 對 2 親友同行</div>
+              <div class="text-[10px] text-slateink-500">人均約 75 折更抵玩</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 日本雪場禮遇套用提示 (集齊 4 枚印花時顯示) -->
+        <div id="modal-perk-banner" class="hidden mb-4 p-3 rounded-2xl bg-glacier-100/90 border border-glacier-300 flex items-start gap-2.5">
+          <span class="text-lg shrink-0">❄️</span>
+          <div class="flex-1">
+            <div class="text-[12px] font-extrabold text-glacier-900">已自動附加「夏練冬滑」通關禮遇</div>
+            <div id="modal-selected-perk-name" class="text-[11px] font-bold text-glacier-700 mt-0.5">免費加時 30 分鐘｜首日雪具租借陪同＆調校</div>
+          </div>
+        </div>
+
+        <!-- 夏秋課程儲印花提示 (體能 PT 或 深圳/廣州室內課顯示) -->
+        <div id="modal-stamp-earn-banner" class="hidden mb-4 p-3 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-2.5">
+          <span class="text-lg">✨</span>
+          <div class="text-[11px] font-bold text-glacier-800">
+            完成預約即自動加 <span class="text-glacier-600 font-black">+1 枚冰晶印花</span> 落你嘅 4 格自由印花池！
+          </div>
+        </div>
+
+        <!-- 價格總計與確認按鈕 -->
+        <div class="pt-3 border-t border-glacier-100 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-slateink-500 block">實付總額 (HKD)</span>
+            <span id="modal-final-price" class="text-[22px] font-black text-slateink-900">HK$680</span>
+          </div>
+          <button id="modal-confirm-btn" onclick="confirmBooking()" class="tap-scale px-5 py-3 rounded-2xl bg-glacier-600 hover:bg-glacier-700 text-white font-extrabold text-[13px] shadow-float">
+            確認預約並儲 1 個印花
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 實用工具箱 Bottom Sheet Modal ==================== -->
+    <div id="tool-modal" class="hidden absolute inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-end justify-center">
+      <div class="bg-white w-full rounded-t-[32px] p-5 pb-8 shadow-2xl animate-sheet max-h-[85%] overflow-y-auto border-t border-glacier-200">
+        <div class="w-10 h-1 bg-glacier-200 rounded-full mx-auto mb-4"></div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="tool-modal-title" class="text-[18px] font-extrabold text-slateink-900">滑雪執行李清單</h3>
+          <button onclick="closeToolModal()" class="w-8 h-8 rounded-full bg-glacier-50 text-slateink-500 flex items-center justify-center font-bold">✕</button>
+        </div>
+        <div id="tool-modal-body" class="space-y-3">
+          <!-- JS 動態渲染 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 輕量 Toast 提示訊息 ==================== -->
+    <div id="toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-white text-slateink-900 border border-glacier-300 px-4 py-2.5 rounded-full shadow-float text-[12px] font-extrabold flex items-center gap-2 whitespace-nowrap animate-toast">
+      <span id="toast-icon">❄️</span>
+      <span id="toast-msg">操作成功</span>
+    </div>
+
+  </div>
+
+  <script>
+    // ==================== 應用程式狀態 (State) ====================
+    const state = {
+      activeTab: 'home',
+      // 彈性 4 格自由印花池 (Any 4 Mix & Match)：陣列最多 4 格，可自由塞入任意夏秋訓練
+      earnedStamps: [
+        { label: '香港體能 PT', icon: '🏋️' },
+        { label: '深圳華發室內課', icon: '🏂' }
+      ],
+      // 三選一零額外現金成本實戰禮遇
+      selectedPerkId: 'perk_fitting',
+      perks: [
+        {
+          id: 'perk_fitting',
+          badge: '新手最愛・零浪費時間',
+          title: '【免費加時 30 分鐘｜首日雪具租借陪同＆調校 (Fitting)】',
+          desc: '教練提早到場協助試鞋及調校 Binding 角度，避免排隊浪費正式上堂時間。',
+          icon: '🎿'
+        },
+        {
+          id: 'perk_priority',
+          badge: '旺季剛需・免搶期',
+          title: '【VIP 特權｜旺季「指定廣東話教練」提前 30 日優先鎖定】',
+          desc: '聖誕、新年及農曆新年旺季免排隊優先鎖定廣東話教練檔期。',
+          icon: '⚡'
+        },
+        {
+          id: 'perk_video',
+          badge: '技術突破・專業覆盤',
+          title: '【課後專屬｜1 對 1 滑行動作診斷報告 (Video Analysis＋練習清單)】',
+          desc: '上堂拍片並於當晚提供標註講解，指出重心與換刃盲點。',
+          icon: '📹'
+        }
+      ],
+      coachFilter: {
+        location: 'all',
+        discipline: 'all'
+      },
+      // 香港滑雪專項體能 PT 列表
+      fitnessTrainers: [
+        {
+          id: 'f1',
+          title: '核心與膝蓋穩定性訓練 (Ski-Knee 防傷特訓)',
+          studio: 'Apex Ski-Fit Studio・PT Kelvin',
+          district: '中環 / 銅鑼灣',
+          focus: '強化前十字韌帶周邊肌群 ＋ 股四頭肌離心耐力',
+          priceHKD: 680,
+          duration: '60 分鐘 1對1 評估及訓練',
+          slots: ['明晚 19:30', '週六 11:00', '週日 15:00']
+        },
+        {
+          id: 'f2',
+          title: '單板落葉飄 / 換刃肌力與平衡特訓',
+          studio: 'CoreLab 運動表現中心・PT Vanessa',
+          district: '尖沙咀 / 觀塘',
+          focus: '模擬雪板前後刃重心轉移 ＋ 跌倒緩衝保護',
+          priceHKD: 650,
+          duration: '60 分鐘 1對1 專項訓練',
+          slots: ['週四 20:00', '週六 14:30', '週日 16:30']
+        },
+        {
+          id: 'f3',
+          title: '滑雪心肺耐力與高海拔適應 PT',
+          studio: 'Summit Conditioning・PT Marcus',
+          district: '銅鑼灣',
+          focus: '間歇心肺爆發力，連續滑長雪道唔腳軟',
+          priceHKD: 620,
+          duration: '60 分鐘 1對1 體能課',
+          slots: ['週五 19:00', '週六 16:00', '下週二 19:30']
+        }
+      ],
+      // 認證滑雪教練列表
+      coaches: [
+        {
+          id: 'c1',
+          name: 'Coach Marcus 梁教練',
+          avatar: '🏂',
+          cert: 'CASI Lv3 考官級・單板',
+          discipline: 'snowboard',
+          locationKey: 'shenzhen',
+          locationLabel: '深圳華發室內雪場',
+          isJapan: false,
+          priceHKD: 1380,
+          duration: '3 小時私人課 (計入夏練冬滑印花)',
+          tags: ['100% 廣東話', '零基礎推坡', 'Carving走刃'],
+          slots: ['本週六 10:00', '本週日 14:00', '下週三 19:00'],
+          bio: '前香港單板代表隊成員，擅長用廣東話拆解發力細節，幫新手 3 小時內學識 S-Turn。'
+        },
+        {
+          id: 'c2',
+          name: 'Coach Chloe 陳教練',
+          avatar: '🎿',
+          cert: 'CSIA Lv2 雙板・兒童認證',
+          discipline: 'ski',
+          locationKey: 'guangzhou',
+          locationLabel: '廣州融創雪世界',
+          isJapan: false,
+          priceHKD: 1280,
+          duration: '3 小時私人課 (計入夏練冬滑印花)',
+          tags: ['100% 廣東話', '親子友善', '平行轉彎'],
+          slots: ['本週六 13:30', '本週日 10:30', '下週五 15:00'],
+          bio: '極具耐性，專門針對香港家庭及雙板新手，糾正「八字煞車」壞習慣。'
+        },
+        {
+          id: 'c3',
+          name: 'Coach Kenji 駐日團隊',
+          avatar: '🗻',
+          cert: 'CASI Lv3 / NZSIA・二世古長駐',
+          discipline: 'snowboard',
+          locationKey: 'japan',
+          locationLabel: '🇯🇵 日本二世古 Niseko',
+          isJapan: true,
+          priceHKD: 3600,
+          duration: '半日 3 小時 (比羅夫 / 花園集合)',
+          tags: ['100% 廣東話', '粉雪樹林', '適用印花禮遇'],
+          slots: ['12月15日 上午', '1月10日 上午', '2月2日 全日'],
+          bio: '長駐二世古 7 個雪季，熟悉 Grand Hirafu 及 Hanazono 雪道，可無縫銜接大灣區室內場進度。'
+        },
+        {
+          id: 'c4',
+          name: 'Coach Sammi 白馬駐點',
+          avatar: '⛷️',
+          cert: 'CSIA Lv3 雙板・白馬八方尾根',
+          discipline: 'ski',
+          locationKey: 'japan',
+          locationLabel: '🇯🇵 日本白馬 Hakuba',
+          isJapan: true,
+          priceHKD: 3400,
+          duration: '半日 3 小時 (八方 / 五龍雪場)',
+          tags: ['100% 廣東話', '中級紅線突破', '適用印花禮遇'],
+          slots: ['12月22日 下午', '1月18日 上午', '2月14日 上午'],
+          bio: '專攻白馬各大雪場長距離滑行與粉雪控制，支援印花禮遇免費租具 Fitting 或動作診斷。'
+        }
+      ],
+      // 已預約紀錄
+      bookings: [
+        {
+          id: 'b1',
+          title: '核心與膝蓋穩定性訓練 (Apex Ski-Fit)',
+          location: '中環 / 銅鑼灣',
+          date: '已完成・已計入第 1 枚印花',
+          price: 'HK$680',
+          status: 'completed'
+        },
+        {
+          id: 'b2',
+          title: 'Coach Marcus 單板室內基礎課',
+          location: '深圳華發室內雪場',
+          date: '已完成・已計入第 2 枚印花',
+          price: 'HK$1,380',
+          status: 'completed'
+        }
+      ],
+      // 執行李清單狀態
+      packingItems: [
+        { name: '防水雪褸 & 雪褲 (Gore-Tex)', checked: true },
+        { name: '滑雪鏡 Goggles (防霧鏡片)', checked: true },
+        { name: '頭盔 Helmet & 護臀/護膝', checked: true },
+        { name: '滑雪厚長襪 (Merino Wool 2對)', checked: true },
+        { name: '防水滑雪手套 (內膽可拆)', checked: true },
+        { name: '速乾保暖內衣 Base Layer', checked: true },
+        { name: '護臉面罩 Neck Warmer', checked: false },
+        { name: '暖包 & 防曬霜 / 潤唇膏', checked: false },
+        { name: '雪票套 / 證件防水袋', checked: false },
+        { name: '運動相機 & 尿袋 (低溫專用)', checked: false }
+      ],
+      currentModalItem: null,
+      selectedSlot: '',
+      selectedGroup: '1v1'
+    };
+
+    // ==================== 飄雪微粒生成 ====================
+    function initSnowflakes() {
+      const container = document.getElementById('snow-container');
+      if (!container) return;
+      const flakes = ['❄', '❅', '❆', '•'];
+      let html = '';
+      for (let i = 0; i < 16; i++) {
+        const left = Math.round((i / 16) * 96 + (i % 3));
+        const duration = (5.5 + (i % 5) * 1.4).toFixed(1);
+        const delay = ((i * 0.65) % 6).toFixed(2);
+        const size = i % 3 === 0 ? '13px' : (i % 2 === 0 ? '10px' : '8px');
+        const char = flakes[i % flakes.length];
+        html += `<span class="snowflake-particle text-white drop-shadow-xs" style="left:${left}%; animation-duration:${duration}s; animation-delay:-${delay}s; font-size:${size};">${char}</span>`;
+      }
+      container.innerHTML = html;
+    }
+
+    // ==================== 核心印花計算與 UI 更新 ====================
+    function getStampCount() {
+      return state.earnedStamps.length;
+    }
+
+    function isPerkUnlocked() {
+      return getStampCount() >= 4;
+    }
+
+    function getSelectedPerkObj() {
+      return state.perks.find(p => p.id === state.selectedPerkId) || state.perks[0];
+    }
+
+    function addFlexibleStamp(label, icon) {
+      if (state.earnedStamps.length >= 4) {
+        showToast('❄️', '已儲滿 4 枚印花！可去獎賞頁揀心水禮遇');
+        return;
+      }
+      state.earnedStamps.push({ label, icon });
+      updateAllUI();
+
+      if (isPerkUnlocked()) {
+        showToast('🎉', '集齊 4 枚冰晶印花！已解鎖日本實戰禮遇');
+      } else {
+        showToast('❄️', `已加入「${label}」(${getStampCount()}/4 枚)`);
+      }
+    }
+
+    function removeStampAt(idx) {
+      if (idx < state.earnedStamps.length) {
+        const removed = state.earnedStamps.splice(idx, 1)[0];
+        updateAllUI();
+        showToast('🔄', `已移除「${removed.label}」印花`);
+      }
+    }
+
+    function resetStamps() {
+      state.earnedStamps = [];
+      updateAllUI();
+      showToast('🔄', '已重設印花池 (0/4)，可自由示範任意組合');
+    }
+
+    function simulateUnlockAll() {
+      // 預設示範一個「3 堂香港體能 + 1 堂深圳華發」嘅彈性組合
+      state.earnedStamps = [
+        { label: '香港體能 PT', icon: '🏋️' },
+        { label: '香港體能 PT', icon: '🏋️' },
+        { label: '香港體能 PT', icon: '🏋️' },
+        { label: '深圳華發室內課', icon: '🏂' }
+      ];
+      updateAllUI();
+      showToast('🎉', '已示範「3體能＋1深圳華發」集齊 4 枚印花！');
+    }
+
+    function selectPerk(perkId) {
+      state.selectedPerkId = perkId;
+      renderRewardsPage();
+      const perk = getSelectedPerkObj();
+      showToast('❄️', `已選定：${perk.title.slice(0, 14)}...`);
+    }
+
+    function updateAllUI() {
+      const count = getStampCount();
+      const unlocked = isPerkUnlocked();
+      const remaining = Math.max(0, 4 - count);
+
+      // 1. 渲染首頁 4 格自由印花池
+      const grid = document.getElementById('stamps-grid');
+      if (grid) {
+        let slotsHtml = '';
+        for (let i = 0; i < 4; i++) {
+          const stamp = state.earnedStamps[i];
+          if (stamp) {
+            slotsHtml += `
+              <button onclick="removeStampAt(${i})" title="點擊可移除此印花" class="tap-scale crystal-active rounded-2xl p-2 bg-white border-2 border-glacier-500 shadow-xs flex flex-col items-center justify-center text-center relative">
+                <span class="text-base mb-0.5">❄️</span>
+                <span class="text-[10px] font-extrabold text-slateink-900 leading-tight line-clamp-1">${stamp.label}</span>
+                <span class="text-[9px] font-bold text-glacier-600 mt-0.5">第 ${i + 1} 枚</span>
+              </button>
+            `;
+          } else {
+            slotsHtml += `
+              <div class="rounded-2xl p-2 bg-white/55 border border-dashed border-glacier-400/80 flex flex-col items-center justify-center text-center">
+                <span class="text-base mb-0.5 opacity-35">❅</span>
+                <span class="text-[10px] font-bold text-glacier-800/70 leading-tight">自由印花位</span>
+                <span class="text-[9px] text-glacier-700/60 mt-0.5">待完成</span>
+              </div>
+            `;
+          }
+        }
+        grid.innerHTML = slotsHtml;
+      }
+
+      // 2. 更新進度條與標題文案
+      const pct = Math.round((count / 4) * 100);
+      document.getElementById('tracker-progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-label-left').textContent = `目前進度：${count} / 4 枚冰晶印花`;
+      document.getElementById('progress-label-right').textContent = `${pct}%`;
+
+      const headlineEl = document.getElementById('tracker-headline');
+      const headerBadge = document.getElementById('header-perk-badge');
+      const headerBadgeIcon = document.getElementById('header-badge-icon');
+      const headerBadgeText = document.getElementById('header-badge-text');
+      const coachPerkPill = document.getElementById('coach-perk-pill');
+      const navDot = document.getElementById('nav-reward-dot');
+
+      if (unlocked) {
+        const chosenPerk = getSelectedPerkObj();
+        headlineEl.innerHTML = `🎉 集齊 4 枚冰晶印花！已解鎖：<br/><span class="text-glacier-700">${chosenPerk.title}</span>`;
+        headerBadge.className = 'tap-scale relative z-10 flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold bg-glacier-600 text-white shadow-xs';
+        headerBadgeIcon.textContent = '🎉';
+        headerBadgeText.textContent = '禮遇已解鎖';
+        coachPerkPill.classList.remove('hidden');
+        navDot.classList.remove('hidden');
+      } else {
+        headlineEl.innerHTML = `自由配搭任意 <span class="text-glacier-600 font-black text-[18px]">${remaining}</span> 堂夏秋訓練，即解鎖<br/><span class="text-glacier-700 underline decoration-glacier-300 decoration-2 underline-offset-2">【日本雪場實戰 VIP 禮遇三選一】</span>`;
+        headerBadge.className = 'tap-scale relative z-10 flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white text-glacier-700 border border-glacier-200 shadow-xs';
+        headerBadgeIcon.textContent = '❄️';
+        headerBadgeText.textContent = `已儲 ${count}/4 印花`;
+        coachPerkPill.classList.add('hidden');
+        navDot.classList.add('hidden');
+      }
+
+      renderRewardsPage();
+      renderCoaches();
+      renderBookings();
+    }
+
+    // ==================== 分頁切換與首頁分流 ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['home', 'fitness', 'coaches', 'rewards'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const t = btn.getAttribute('data-tab');
+        if (t === tabName) {
+          btn.classList.remove('text-slateink-500', 'font-medium');
+          btn.classList.add('text-glacier-700', 'font-extrabold', 'bg-glacier-100/80');
+        } else {
+          btn.classList.add('text-slateink-500', 'font-medium');
+          btn.classList.remove('text-glacier-700', 'font-extrabold', 'bg-glacier-100/80');
+        }
+      });
+
+      document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 首頁「你想點玩？」分流邏輯（新手必入體能 PT！）
+    function jumpToGoal(goal) {
+      if (goal === 'beginner') {
+        switchTab('fitness');
+        showToast('🐣', '新手第一步：先揀香港體能 PT 練好肌力！');
+      } else if (goal === 'intermediate') {
+        switchTab('coaches');
+        setCoachLocation('shenzhen');
+        setCoachDiscipline('all');
+        showToast('🔥', '已為你篩選大灣區室內進階教練');
+      } else if (goal === 'japan') {
+        switchTab('coaches');
+        setCoachLocation('japan');
+        setCoachDiscipline('all');
+        showToast('🗻', '已為你篩選日本雪場廣東話教練');
+      }
+    }
+
+    function goIndoorFromFitness() {
+      switchTab('coaches');
+      setCoachLocation('shenzhen');
+      setCoachDiscipline('all');
+      showToast('🏂', '已切換至深圳華發 / 廣州融創室內入門課');
+    }
+
+    // ==================== 渲染體能 PT、教練與獎賞頁面 ====================
+    function renderFitness() {
+      const container = document.getElementById('fitness-list');
+      if (!container) return;
+
+      container.innerHTML = state.fitnessTrainers.map(f => `
+        <div class="bg-white rounded-3xl p-4 shadow-ice border border-glacier-200/80 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-glacier-100 text-glacier-800">📍 ${f.district}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-50 text-glacier-600 border border-glacier-200">❄️ +1 印花</span>
+              </div>
+              <h3 class="font-extrabold text-[15px] text-slateink-900 mt-1.5">${f.title}</h3>
+              <p class="text-[12px] font-semibold text-slateink-500">${f.studio}</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-glacier-50 text-glacier-600 border border-glacier-200 flex items-center justify-center text-xl shrink-0">
+              🏋️
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-2xl bg-glacier-50/90 border border-glacier-100 text-[12px] font-medium text-slateink-800">
+            🎯 訓練重點：${f.focus}
+          </div>
+
+          <div class="pt-2 border-t border-glacier-100 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] text-slateink-500 block">${f.duration}</span>
+              <span class="text-[17px] font-black text-slateink-900">HK$${f.priceHKD}</span>
+            </div>
+            <button onclick="openBookingModal('fitness', '${f.id}')" class="tap-scale px-4 py-2 rounded-2xl bg-glacier-600 hover:bg-glacier-700 text-white text-[12px] font-extrabold shadow-xs">
+              預約並儲 1 個印花
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setCoachLocation(loc) {
+      state.coachFilter.location = loc;
+      document.querySelectorAll('.loc-pill').forEach(btn => {
+        if (btn.getAttribute('data-loc') === loc) {
+          btn.className = 'loc-pill tap-scale shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-bold bg-glacier-600 text-white shadow-2xs';
+        } else {
+          btn.className = 'loc-pill tap-scale shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-bold bg-white text-slateink-700 border border-glacier-200';
+        }
+      });
+      renderCoaches();
+    }
+
+    function setCoachDiscipline(disc) {
+      state.coachFilter.discipline = disc;
+      document.querySelectorAll('.disc-pill').forEach(btn => {
+        if (btn.getAttribute('data-disc') === disc) {
+          btn.className = 'disc-pill flex-1 py-1.5 rounded-xl text-[12px] font-bold bg-glacier-100 text-glacier-800 transition-all';
+        } else {
+          btn.className = 'disc-pill flex-1 py-1.5 rounded-xl text-[12px] font-bold text-slateink-500 transition-all';
+        }
+      });
+      renderCoaches();
+    }
+
+    function renderCoaches() {
+      const container = document.getElementById('coach-list');
+      if (!container) return;
+
+      const unlocked = isPerkUnlocked();
+      const filtered = state.coaches.filter(c => {
+        const matchLoc = state.coachFilter.location === 'all' || c.locationKey === state.coachFilter.location;
+        const matchDisc = state.coachFilter.discipline === 'all' || c.discipline === state.coachFilter.discipline;
+        return matchLoc && matchDisc;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-slateink-500 text-[13px] border border-glacier-200">暫無符合條件嘅教練，試下轉其他篩選條件吧！</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => `
+        <div class="bg-white rounded-3xl p-4 shadow-ice border border-glacier-200/80 space-y-3">
+          <div class="flex items-start gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-glacier-100 border border-glacier-200 flex items-center justify-center text-2xl shrink-0">
+              ${c.avatar}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${c.isJapan ? 'bg-glacier-700 text-white' : 'bg-glacier-100 text-glacier-800'}">
+                  ${c.locationLabel}
+                </span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                  ${c.isJapan ? '可套用印花禮遇' : '❄️ +1 印花'}
+                </span>
+              </div>
+              <h3 class="font-extrabold text-[15px] text-slateink-900 mt-1 truncate">${c.name}</h3>
+              <p class="text-[11px] font-semibold text-slateink-500">${c.cert}</p>
+            </div>
+          </div>
+
+          <p class="text-[12px] text-slateink-700 leading-relaxed">${c.bio}</p>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${c.tags.map(tag => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-glacier-50 text-glacier-800 border border-glacier-200/70">${tag}</span>`).join('')}
+          </div>
+
+          <div class="pt-2.5 border-t border-glacier-100 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] text-slateink-500 block">${c.duration}</span>
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-[17px] font-black text-slateink-900">HK$${c.priceHKD.toLocaleString()}</span>
+                ${(c.isJapan && unlocked) ? `<span class="text-[10px] font-extrabold text-glacier-600">＋已解鎖實戰禮遇</span>` : ''}
+              </div>
+            </div>
+            <button onclick="openBookingModal('coach', '${c.id}')" class="tap-scale px-4 py-2 rounded-2xl bg-glacier-600 hover:bg-glacier-700 text-white text-[12px] font-extrabold shadow-xs">
+              揀檔期預約
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderRewardsPage() {
+      const listEl = document.getElementById('perk-options-list');
+      const voucherBox = document.getElementById('voucher-box');
+      const statusPill = document.getElementById('reward-status-pill');
+      if (!listEl || !voucherBox) return;
+
+      const count = getStampCount();
+      const unlocked = isPerkUnlocked();
+
+      statusPill.textContent = unlocked ? '已通關 (4 / 4 枚)' : `已儲 ${count} / 4 枚`;
+      statusPill.className = unlocked
+        ? 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-glacier-100 text-glacier-800 border border-glacier-200';
+
+      listEl.innerHTML = state.perks.map(perk => {
+        const isSelected = perk.id === state.selectedPerkId;
+        return `
+          <button onclick="selectPerk('${perk.id}')" class="tap-scale w-full text-left p-3.5 rounded-2xl border-2 transition-all flex items-start gap-3 ${isSelected ? 'border-glacier-500 bg-glacier-50/90 shadow-2xs' : 'border-slate-200/80 bg-white hover:border-glacier-300'}">
+            <div class="w-9 h-9 rounded-xl ${isSelected ? 'bg-glacier-600 text-white' : 'bg-glacier-100 text-glacier-700'} flex items-center justify-center text-base shrink-0 mt-0.5">
+              ${perk.icon}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white text-glacier-700 border border-glacier-200">${perk.badge}</span>
+                <span class="text-[12px] font-black ${isSelected ? 'text-glacier-600' : 'text-slate-300'}">
+                  ${isSelected ? '✔ 已選定' : '○ 揀選'}
+                </span>
+              </div>
+              <h4 class="text-[13px] font-extrabold text-slateink-900 mt-1 leading-snug">${perk.title}</h4>
+              <p class="text-[11px] text-slateink-600 mt-1 leading-relaxed">${perk.desc}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      if (unlocked) {
+        const chosen = getSelectedPerkObj();
+        voucherBox.className = 'rounded-2xl p-4 bg-gradient-to-br from-glacier-100 to-sky-50 border border-glacier-400 text-center crystal-active';
+        voucherBox.innerHTML = `
+          <div class="text-[11px] font-extrabold text-glacier-800 mb-1">🎊 恭喜集齊 4 枚冰晶印花！</div>
+          <p class="text-[12px] font-bold text-slateink-900 mb-3">預約日本二世古 / 白馬教練時，系統會自動附加你選定嘅「${chosen.title}」</p>
+          <button onclick="jumpToGoal('japan')" class="tap-scale px-5 py-2.5 rounded-full bg-glacier-600 hover:bg-glacier-700 text-white text-[12px] font-extrabold shadow-xs">
+            🗻 立即預約日本雪場教練 →
+          </button>
+        `;
+      } else {
+        const rem = 4 - count;
+        voucherBox.className = 'rounded-2xl p-4 bg-glacier-50 border border-dashed border-glacier-300 text-center';
+        voucherBox.innerHTML = `
+          <p class="text-[12px] font-bold text-slateink-700 mb-2.5">尚欠 <span class="text-glacier-600 font-black">${rem} 枚印花</span> 即可解鎖並使用已選定禮遇</p>
+          <button onclick="simulateUnlockAll()" class="tap-scale px-4 py-2 rounded-full bg-glacier-600 hover:bg-glacier-700 text-white text-[12px] font-extrabold shadow-xs">
+            ❄️ Demo 一鍵儲滿 4 格印花
+          </button>
+        `;
+      }
+    }
+
+    function renderBookings() {
+      const container = document.getElementById('bookings-list');
+      const countLabel = document.getElementById('booking-count-label');
+      if (!container) return;
+
+      countLabel.textContent = `${state.bookings.length} 個紀錄`;
+
+      container.innerHTML = state.bookings.map(b => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-2xs border border-glacier-200/80 flex items-center justify-between gap-2">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${b.status === 'upcoming' ? 'bg-glacier-100 text-glacier-800' : 'bg-emerald-50 text-emerald-700'}">
+                ${b.status === 'upcoming' ? '已預約檔期' : '已完成'}
+              </span>
+              <span class="text-[11px] text-slateink-500 truncate">${b.location}</span>
+            </div>
+            <h4 class="font-bold text-[13px] text-slateink-900 truncate">${b.title}</h4>
+            <p class="text-[11px] text-slateink-500">${b.date}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="font-extrabold text-[13px] text-slateink-900 block">${b.price}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 預約 Bottom Sheet Modal ====================
+    function openBookingModal(kind, id) {
+      const modal = document.getElementById('booking-modal');
+      const groupSec = document.getElementById('modal-group-section');
+      const perkBanner = document.getElementById('modal-perk-banner');
+      const earnBanner = document.getElementById('modal-stamp-earn-banner');
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+
+      state.selectedGroup = '1v1';
+
+      if (kind === 'fitness') {
+        const fit = state.fitnessTrainers.find(f => f.id === id);
+        state.currentModalItem = { kind: 'fitness', data: fit };
+        state.selectedSlot = fit.slots[0];
+
+        document.getElementById('modal-tag').textContent = `香港體能 PT・${fit.district}`;
+        document.getElementById('modal-title').textContent = fit.title;
+        document.getElementById('modal-subtitle').textContent = `${fit.studio}・${fit.duration}`;
+        groupSec.classList.add('hidden');
+        perkBanner.classList.add('hidden');
+        earnBanner.classList.remove('hidden');
+        confirmBtn.textContent = '確認預約並儲 1 個印花';
+
+        renderModalSlots(fit.slots);
+      } else {
+        const coach = state.coaches.find(c => c.id === id);
+        state.currentModalItem = { kind: 'coach', data: coach };
+        state.selectedSlot = coach.slots[0];
+
+        document.getElementById('modal-tag').textContent = coach.locationLabel;
+        document.getElementById('modal-title').textContent = coach.name;
+        document.getElementById('modal-subtitle').textContent = `${coach.cert}・${coach.duration}`;
+        groupSec.classList.remove('hidden');
+
+        if (coach.isJapan) {
+          earnBanner.classList.add('hidden');
+          if (isPerkUnlocked()) {
+            perkBanner.classList.remove('hidden');
+            document.getElementById('modal-selected-perk-name').textContent = getSelectedPerkObj().title;
+            confirmBtn.textContent = '確認預約並套用禮遇';
+          } else {
+            perkBanner.classList.add('hidden');
+            confirmBtn.textContent = '確認預約日本教練';
+          }
+        } else {
+          perkBanner.classList.add('hidden');
+          earnBanner.classList.remove('hidden');
+          confirmBtn.textContent = '確認預約並儲 1 個印花';
+        }
+
+        renderModalSlots(coach.slots);
+      }
+
+      updateModalPrice();
+      modal.classList.remove('hidden');
+    }
+
+    function renderModalSlots(slots) {
+      const container = document.getElementById('modal-slots');
+      container.innerHTML = slots.map(slot => {
+        const active = slot === state.selectedSlot;
+        return `
+          <button onclick="selectModalSlot('${slot}')" class="tap-scale p-2.5 rounded-2xl text-[12px] font-bold border text-center transition-all ${active ? 'border-glacier-600 bg-glacier-600 text-white shadow-2xs' : 'border-glacier-200 bg-white text-slateink-900'}">
+            ${slot}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModalSlot(slot) {
+      state.selectedSlot = slot;
+      renderModalSlots(state.currentModalItem.data.slots);
+    }
+
+    function selectGroupType(grp) {
+      state.selectedGroup = grp;
+      const btn1 = document.getElementById('grp-1v1');
+      const btn2 = document.getElementById('grp-1v2');
+      if (grp === '1v1') {
+        btn1.className = 'p-2.5 rounded-2xl border-2 border-glacier-600 bg-glacier-50 text-left';
+        btn2.className = 'p-2.5 rounded-2xl border border-slate-200 bg-white text-left';
+      } else {
+        btn2.className = 'p-2.5 rounded-2xl border-2 border-glacier-600 bg-glacier-50 text-left';
+        btn1.className = 'p-2.5 rounded-2xl border border-slate-200 bg-white text-left';
+      }
+      updateModalPrice();
+    }
+
+    function updateModalPrice() {
+      const item = state.currentModalItem;
+      if (!item) return;
+
+      let base = item.data.priceHKD;
+      if (item.kind === 'coach' && state.selectedGroup === '1v2') {
+        base = Math.round(base * 0.75);
+      }
+      document.getElementById('modal-final-price').textContent = `HK$${base.toLocaleString()}`;
+    }
+
+    function confirmBooking() {
+      const item = state.currentModalItem;
+      if (!item) return;
+
+      const finalPriceText = document.getElementById('modal-final-price').textContent;
+      let stampEarned = false;
+
+      if (item.kind === 'fitness') {
+        state.bookings.unshift({
+          id: 'b' + Date.now(),
+          title: item.data.title,
+          location: item.data.district,
+          date: `已預約：${state.selectedSlot}`,
+          price: finalPriceText,
+          status: 'upcoming'
+        });
+        if (state.earnedStamps.length < 4) {
+          state.earnedStamps.push({ label: '香港體能 PT', icon: '🏋️' });
+          stampEarned = true;
+        }
+      } else {
+        const isJapan = item.data.isJapan;
+        const perkNote = (isJapan && isPerkUnlocked()) ? `｜附禮遇：${getSelectedPerkObj().title.slice(0, 12)}...` : '';
+        state.bookings.unshift({
+          id: 'b' + Date.now(),
+          title: `${item.data.name} (${state.selectedGroup === '1v1' ? '1對1' : '1對2'})`,
+          location: item.data.locationLabel,
+          date: `已預約：${state.selectedSlot}${perkNote}`,
+          price: finalPriceText,
+          status: 'upcoming'
+        });
+        if (!isJapan && state.earnedStamps.length < 4) {
+          const shortLoc = item.data.locationKey === 'shenzhen' ? '深圳華發室內課' : '廣州融創室內課';
+          state.earnedStamps.push({ label: shortLoc, icon: '🏂' });
+          stampEarned = true;
+        }
+      }
+
+      closeBookingModal();
+      updateAllUI();
+
+      if (stampEarned && isPerkUnlocked()) {
+        showToast('🎉', '預約成功！已集齊 4 枚印花解鎖日本禮遇');
+      } else if (stampEarned) {
+        showToast('❄️', `預約成功！已儲入第 ${getStampCount()} 枚冰晶印花`);
+      } else {
+        showToast('✅', '預約成功！已加入「我的預約明細」');
+      }
+    }
+
+    function closeBookingModal() {
+      document.getElementById('booking-modal').classList.add('hidden');
+    }
+
+    // ==================== 實用工具箱 Modal ====================
+    function openToolModal(tool) {
+      const modal = document.getElementById('tool-modal');
+      const title = document.getElementById('tool-modal-title');
+      const body = document.getElementById('tool-modal-body');
+
+      if (tool === 'checklist') {
+        title.textContent = '🎒 滑雪執行李清單 (一鍵剔選)';
+        renderChecklistBody();
+      } else {
+        title.textContent = '💴 二世古使費速算參考';
+        body.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-glacier-50 border border-glacier-200 space-y-2.5 text-[12px]">
+            <div class="flex justify-between">
+              <span class="text-slateink-600">參考匯率 (JPY → HKD)</span>
+              <span class="font-bold text-slateink-900">¥100 ≈ HK$4.92</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slateink-600">二世古 3日半日廣東話教練</span>
+              <span class="font-bold text-slateink-900">¥136,000 (~HK$6,690)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slateink-600">Grand Hirafu 3日雪票 (早季)</span>
+              <span class="font-bold text-slateink-900">¥22,400 (~HK$1,102)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slateink-600">新千歲機場大巴 (Resort Liner)</span>
+              <span class="font-bold text-slateink-900">¥6,000 (~HK$295)</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white border border-glacier-200 text-[11px] text-glacier-900 font-semibold">
+            ❄️ 夏練冬滑學員專屬：集齊 4 枚印花可享首日雪具租借陪同調校或旺季優先鎖期。
+          </div>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function renderChecklistBody() {
+      const body = document.getElementById('tool-modal-body');
+      const checkedCount = state.packingItems.filter(i => i.checked).length;
+      document.getElementById('checklist-badge').textContent = `${checkedCount}/${state.packingItems.length} 已執`;
+
+      body.innerHTML = state.packingItems.map((item, idx) => `
+        <button onclick="togglePackingItem(${idx})" class="tap-scale w-full flex items-center justify-between p-3 rounded-2xl border ${item.checked ? 'bg-glacier-50 border-glacier-300' : 'bg-white border-slate-200'} text-left">
+          <span class="text-[13px] font-bold ${item.checked ? 'line-through text-slateink-500' : 'text-slateink-900'}">${item.name}</span>
+          <span class="text-base">${item.checked ? '❄️' : '⬜'}</span>
+        </button>
+      `).join('');
+    }
+
+    function togglePackingItem(idx) {
+      state.packingItems[idx].checked = !state.packingItems[idx].checked;
+      renderChecklistBody();
+    }
+
+    function closeToolModal() {
+      document.getElementById('tool-modal').classList.add('hidden');
+    }
+
+    // ==================== 輕量 Toast 提示 ====================
+    let toastTimer = null;
+    function showToast(icon, msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // ==================== 初始化應用程式 ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initSnowflakes();
+      renderFitness();
+      updateAllUI();
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>
